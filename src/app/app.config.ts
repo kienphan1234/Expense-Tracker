@@ -3,9 +3,10 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts'
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async'
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), provideClientHydration(), provideCharts(withDefaultRegisterables())]
+  providers: [provideRouter(routes), provideClientHydration(), provideCharts(withDefaultRegisterables()), provideAnimationsAsync()]
 
 };

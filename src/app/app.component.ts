@@ -2,7 +2,11 @@ import { Component, inject, computed, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { FinanceService } from './services/finance.service';
-import { CATEGORIES, Transaction } from './models/transaction.model';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Transaction } from './models/transaction.model';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
 
 // --- IMPORT CHO BIỂU ĐỒ ---
 import { BaseChartDirective } from 'ng2-charts';
@@ -12,7 +16,7 @@ import { ChartData, ChartType } from 'chart.js';
   selector: 'app-root',
   standalone: true,
   // Nhớ thêm BaseChartDirective vào imports
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, BaseChartDirective],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, BaseChartDirective, MatFormFieldModule,MatSelectModule, MatInputModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -21,12 +25,15 @@ export class AppComponent {
   public financeService = inject(FinanceService);
   isBrowser: boolean;
 
+  private readonly INCOME_CATS = ['Lương', 'Thưởng', 'Khác'];
+  private readonly EXPENSE_CATS = ['Ăn uống', 'Di chuyển', 'Nhà cửa', 'Mua sắm', 'Giải trí', 'Sức khỏe', 'Khác'];
+
   constructor() {
     const platformId = inject(PLATFORM_ID);
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  public categories = CATEGORIES;
+  public categories = this.EXPENSE_CATS;
   public today = new Date();
 
   // 1. FORM NHẬP LIỆU
@@ -35,6 +42,16 @@ export class AppComponent {
     amount: [null as number | null, [Validators.required, Validators.min(1000)]],
     type: ['expense' as 'income' | 'expense', Validators.required],
     category: ['Ăn uống', Validators.required]
+  });
+
+  private typeValue = toSignal(
+    this.financeForm.get('type')!.valueChanges,
+    { initialValue: 'expense' as 'income' | 'expense' }
+  );
+
+  // Danh sách hiển thị sẽ tự động "nhảy" theo Type
+  public displayCategories = computed(() => {
+    return this.typeValue() === 'income' ? this.INCOME_CATS : this.EXPENSE_CATS;
   });
 
   // 2. TÍNH TOÁN THỐNG KÊ (Dùng computed để tối ưu hiệu năng)

@@ -2,3 +2,61 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* File: src/styles.scss */
+
+/* 1. Tổng thể khung chứa: Chiều cao 46px, Bo góc & Hiệu ứng */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-container-height: 46px !important; /* ÉP CAO 46PX */
+  --mdc-outlined-text-field-container-shape: 12px !important; /* Bo góc rounded-xl */
+  --mdc-outlined-text-field-outline-color: #e2e8f0 !important; /* Viền Slate-200 */
+  --mdc-outlined-text-field-focus-outline-color: #3b82f6 !important; /* Viền Blue-500 */
+  transition: all 0.2s ease-in-out;
+  margin: 0 !important;
+  display: block !important;
+}
+
+/* 2. Hiệu ứng Hover */
+.mat-mdc-form-field:hover {
+  --mdc-outlined-text-field-outline-color: #cbd5e1 !important;
+}
+
+/* 3. CĂN GIỮA CHỮ (Quan trọng để không bị "ăn" chữ) */
+.mat-mdc-text-field-wrapper {
+  background-color: #ffffff !important;
+  padding-left: 16px !important;
+  padding-right: 12px !important;
+  height: 46px !important;
+  display: flex !important;
+  align-items: center !important; /* Chữ luôn nằm giữa */
+}
+
+/* 4. Xóa cái "khe hở" (Notch) phía trên để khung viền liền mạch */
+.mdc-notched-outline__notch {
+  display: none !important;
+}
+
+/* 5. Chỉnh chữ bên trong (Value) */
+.mat-mdc-select-value {
+  font-weight: 500 !important;
+  color: #1e293b !important;
+  font-size: 14px !important;
+  line-height: normal !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* 6. Căn chỉnh Icon mũi tên cho tinh tế */
+.mat-mdc-select-arrow-wrapper {
+  height: 46px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* 7. Đảm bảo viền không bị đứt đoạn */
+.mdc-notched-outline__leading,
+.mdc-notched-outline__trailing {
+  border-width: 1px !important;
+}

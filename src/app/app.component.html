@@ -63,19 +63,27 @@
             </div>
             <div>
               <label class="text-xs font-bold text-slate-500 mb-1 block">Phân loại</label>
-              <select formControlName="category"
-                class="w-full border-slate-200 border p-3 rounded-xl bg-white outline-none">
-                <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
-              </select>
+              <mat-form-field appearance="outline" class="w-full compact-select">
+                <mat-select formControlName="category">
+                  <mat-option *ngFor="let cat of displayCategories()" [value]="cat">
+                    {{ cat }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
             </div>
             <div class="md:col-span-2">
               <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
-                <button type="button" (click)="financeForm.patchValue({type: 'expense'})"
+                <button type="button" (click)="financeForm.patchValue({type: 'expense', category: 'Ăn uống'})"
                   [class]="financeForm.get('type')?.value === 'expense' ? 'bg-white shadow text-red-600' : 'text-slate-500'"
-                  class="flex-1 py-2 rounded-lg font-bold transition">Chi tiêu</button>
-                <button type="button" (click)="financeForm.patchValue({type: 'income'})"
+                  class="flex-1 py-2 rounded-lg font-bold transition">
+                  Chi tiêu
+                </button>
+
+                <button type="button" (click)="financeForm.patchValue({type: 'income', category: 'Lương'})"
                   [class]="financeForm.get('type')?.value === 'income' ? 'bg-white shadow text-green-600' : 'text-slate-500'"
-                  class="flex-1 py-2 rounded-lg font-bold transition">Thu nhập</button>
+                  class="flex-1 py-2 rounded-lg font-bold transition">
+                  Thu nhập
+                </button>
               </div>
               <button [disabled]="financeForm.invalid"
                 class="w-full bg-slate-900 text-white font-bold py-4 rounded-xl hover:bg-slate-800 disabled:bg-slate-300 transition-all shadow-lg active:scale-[0.98]">
