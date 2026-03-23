@@ -1,8 +1,8 @@
 <div class="min-h-screen bg-gray-50 p-4 md:p-8">
   <div class="max-w-6xl mx-auto">
-    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
-      <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">
-        💰 Finance<span class="text-blue-600">Tracker</span>
+    <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4 font-bold">
+      <h1 class="text-3xl text-slate-800">
+        💸 Finance<span class="text-blue-600"> Tracker</span>
       </h1>
       <div class="text-sm text-slate-500 bg-white px-4 py-2 rounded-full shadow-sm border">
         Cập nhật lần cuối: {{ today | date:'dd/MM/yyyy' }}
@@ -13,15 +13,17 @@
       <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-blue-500 transition hover:shadow-md">
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Số dư hiện tại</p>
         <p class="text-3xl font-black text-slate-800">{{ (totalIncome() - totalExpense()) |
-          currency:'VND':'symbol':'1.0-0' }}</p>
+          number:'1.0-0' }} <span class="ml-1">VNĐ</span></p>
       </div>
       <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-green-500 transition hover:shadow-md">
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tổng Thu nhập</p>
-        <p class="text-3xl font-black text-green-600">+{{ totalIncome() | currency:'VND':'symbol':'1.0-0' }}</p>
+        <p class="text-3xl font-black text-green-600">+ {{ totalIncome() | number:'1.0-0'}} <span
+            class="ml-1">VNĐ</span></p>
       </div>
       <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-red-500 transition hover:shadow-md">
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tổng Chi tiêu</p>
-        <p class="text-3xl font-black text-red-600">-{{ totalExpense() | currency:'VND':'symbol':'1.0-0' }}</p>
+        <p class="text-3xl font-black text-red-600">- {{ totalExpense() | number:'1.0-0'}} <span
+            class="ml-1">VNĐ</span></p>
       </div>
     </div>
 
@@ -52,13 +54,16 @@
           <h2 class="text-lg font-bold mb-6 text-slate-800">Thêm Giao Dịch</h2>
           <form [formGroup]="financeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="md:col-span-2">
-              <label class="text-xs font-bold text-slate-500 mb-1 block">Tên giao dịch</label>
+              <label class="text-xs font-bold text-slate-500 mb-1 block">Tên giao dịch <span
+                  class="text-red-600">*</span></label>
               <input formControlName="title" placeholder="VD: Mua trà sữa, Trả tiền nhà..."
                 class="w-full border-slate-200 border p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition">
             </div>
             <div>
-              <label class="text-xs font-bold text-slate-500 mb-1 block">Số tiền (VNĐ)</label>
-              <input type="number" formControlName="amount" placeholder="0"
+              <label class="text-xs font-bold text-slate-500 mb-1 block">Số tiền (VNĐ) <span
+                  class="text-red-600">*</span> </label>
+              <input type="text" [value]="formattedAmount" (input)="onAmountInput($event)" formControlName="amount"
+                placeholder="0"
                 class="w-full border-slate-200 border p-3 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none transition">
             </div>
             <div>
@@ -73,20 +78,20 @@
             </div>
             <div class="md:col-span-2">
               <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
-                <button type="button" (click)="financeForm.patchValue({type: 'expense', category: 'Ăn uống'})"
+                <button type="button" (click)="switchTab('expense')"
                   [class]="financeForm.get('type')?.value === 'expense' ? 'bg-white shadow text-red-600' : 'text-slate-500'"
                   class="flex-1 py-2 rounded-lg font-bold transition">
                   Chi tiêu
                 </button>
 
-                <button type="button" (click)="financeForm.patchValue({type: 'income', category: 'Lương'})"
+                <button type="button" (click)="switchTab('income')"
                   [class]="financeForm.get('type')?.value === 'income' ? 'bg-white shadow text-green-600' : 'text-slate-500'"
                   class="flex-1 py-2 rounded-lg font-bold transition">
                   Thu nhập
                 </button>
               </div>
               <button [disabled]="financeForm.invalid"
-                class="w-full bg-slate-900 text-white font-bold py-4 rounded-xl hover:bg-slate-800 disabled:bg-slate-300 transition-all shadow-lg active:scale-[0.98]">
+                class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-800 disabled:bg-slate-300 transition-all shadow-lg active:scale-[0.98]">
                 Lưu giao dịch ngay
               </button>
             </div>
@@ -112,9 +117,9 @@
               </div>
               <div class="text-right flex items-center gap-3">
                 <p [class]="t.type === 'income' ? 'text-green-600' : 'text-red-600'" class="font-black">
-                  {{ t.type === 'income' ? '+' : '-' }}{{ t.amount | number }}
+                  {{ t.type === 'income' ? '+' : '-' }} {{ t.amount | number }}
                 </p>
-                <button (click)="financeService.deleteTransaction(t.id)"
+                <button (click)="delete(t.id)"
                   class="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
@@ -126,13 +131,29 @@
             </div>
 
             <div *ngIf="financeService.transactions().length === 0" class="text-center py-20">
-              <div class="text-slate-200 mb-4 italic">Trống rỗng...</div>
-              <p class="text-slate-400 text-sm">Hãy thêm giao dịch đầu tiên!</p>
+              <p class="text-slate-400 text-sm">Không có giao dịch nào!</p>
             </div>
           </div>
         </div>
       </div>
 
     </div>
+  </div>
+
+  <div *ngIf="toastService.toast().show"
+    [ngClass]="toastService.toast().type === 'success' ? 'bg-green-600' : 'bg-rose-600'"
+    class="fixed top-6 right-6 z-[9999] flex items-center gap-4 px-5 py-4 rounded-2xl shadow-2xl text-white transition-all animate-slide-in min-w-[280px]">
+
+    <lucide-icon [img]="toastService.toast().type === 'success' ? CheckIcon : ErrorIcon"
+      class="w-6 h-6 stroke-[2.5px] shrink-0">
+    </lucide-icon>
+
+    <span class="font-bold text-sm tracking-wide flex-1">
+      {{ toastService.toast().message }}
+    </span>
+
+    <button (click)="toastService.hide()" class="p-1 hover:bg-white/20 rounded-lg transition-colors ml-2">
+      <lucide-icon [img]="CloseIcon" class="w-4 h-4"></lucide-icon>
+    </button>
   </div>
 </div>
